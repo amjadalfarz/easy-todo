@@ -20,6 +20,13 @@ function save(){
   scheduleCloudPush();
 }
 function setCloudStatus(message){const el=$("cloudStatus");if(el)el.textContent=message;}
+function updateAuthUI(){
+  const signedIn=!!cloudUser;
+  $("accountForm").hidden=signedIn;
+  $("signedInPanel").hidden=!signedIn;
+  $("signedInEmail").textContent=signedIn ? (cloudUser.email || "Signed in") : "";
+  $("signOutBtn").hidden=!signedIn;
+}
 function scheduleCloudPush(){
   if(!cloudUser || !supabaseClient)return;
   clearTimeout(cloudTimer);
@@ -47,8 +54,8 @@ function mergeTaskLists(cloudTasks,localTasks){
 }
 async function connectCloudUser(user){
   cloudUser=user;
-  $("signOutBtn").hidden=false;
   $("accountEmail").value=user.email||"";
+  updateAuthUI();
   setCloudStatus("Signed in as "+(user.email||"your account")+". Checking cloud backup…");
   try{
     const {data,error}=await supabaseClient.from("easy_todo_data").select("tasks").eq("user_id",user.id).maybeSingle();
@@ -113,7 +120,7 @@ async function initCloud(){
   const {data}=await supabaseClient.auth.getSession();
   if(data.session?.user)await connectCloudUser(data.session.user);
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_OUT"){cloudUser=null;$("signOutBtn").hidden=true;setCloudStatus("Signed out. Your local tasks remain on this device.");}
+    if(event==="SIGNED_OUT"){cloudUser=null;updateAuthUI();setCloudStatus("Signed out. Your local tasks remain on this device.");}
     else if(session?.user && (!cloudUser || cloudUser.id!==session.user.id)){setTimeout(()=>connectCloudUser(session.user),0);}
   });
 }
@@ -238,7 +245,7 @@ function reminderCheck(){
     new Notification("Easy Todo reminder",{body:`Time for: ${t.title}`});sessionStorage.setItem(key,"1");
   });
 }
-$("accountBtn").onclick=()=>{$("accountBackdrop").hidden=false;if(!cloudConfigured)setCloudStatus("Not configured yet. Follow SUPABASE_SETUP.txt to enable cloud backup.");else if(cloudUser)setCloudStatus("Signed in as "+(cloudUser.email||"your account")+".");};
+$("accountBtn").onclick=()=>{$("accountBackdrop").hidden=false;updateAuthUI();if(!cloudConfigured)setCloudStatus("Not configured yet. Follow SUPABASE_SETUP.txt to enable cloud backup.");else if(cloudUser)setCloudStatus("Signed in as "+(cloudUser.email||"your account")+".");};
 $("closeAccount").onclick=()=>$("accountBackdrop").hidden=true;
 $("accountBackdrop").addEventListener("click",e=>{if(e.target===$("accountBackdrop"))$("accountBackdrop").hidden=true;});
 $("accountForm").addEventListener("submit",e=>{e.preventDefault();signIn();});
@@ -266,7 +273,7 @@ $("backupFileInput").addEventListener("change",async e=>{
   }catch(err){setCloudStatus(err.message||"Could not import this backup.");}
   e.target.value="";
 });
-initWeekdays();render();initCloud();setInterval(reminderCheck,30000);
+initWeekdays();render();updateAuthUI();initCloud();setInterval(reminderCheck,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullCloudTasks();});
 window.addEventListener("focus",pullCloudTasks);
 setInterval(pullCloudTasks,60000);

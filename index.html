@@ -88,6 +88,10 @@
         <button class="icon-btn close-btn" id="closeAccount" aria-label="Close">×</button>
       </div>
       <div class="cloud-status" id="cloudStatus">Not connected. Add your free Supabase project details to enable sync.</div>
+      <div class="signed-in-panel" id="signedInPanel" hidden>
+        <div class="signed-in-email" id="signedInEmail"></div>
+        <p class="form-note">You are signed in. Your tasks can sync with your other devices.</p>
+      </div>
       <form id="accountForm">
         <label class="field-label" for="accountEmail">Email</label>
         <input id="accountEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com" required>
