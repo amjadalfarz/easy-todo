@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="A simple daily task planner. Plan simply. Get things done.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Easy Todo</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">✓</div>
+        <div><div class="brand-name">Easy Todo</div><div class="brand-sub">A little more done, every day.</div></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn account-btn" id="accountBtn" aria-label="Cloud account" title="Cloud backup and sync">☁</button>
+        <button class="icon-btn" id="notifyBtn" aria-label="Enable reminders" title="Enable reminders">♧</button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow" id="weekdayLabel">YOUR DAY</p>
+        <h1 id="dateHeading">Today</h1>
+      </div>
+      <button class="date-chip" id="dateButton" aria-label="Choose date">▦ <span id="dateChipText">Today</span></button>
+    </section>
+    <input type="date" id="datePicker" class="visually-hidden" aria-label="Choose a day">
+
+    <section class="progress-card">
+      <div class="progress-top">
+        <div><div class="progress-title">Daily progress</div><div class="progress-sub" id="progressSub">A fresh start. You've got this.</div></div>
+        <div class="progress-number" id="progressNumber">0/0</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </section>
+
+    <section class="task-section">
+      <div class="section-heading"><div><h2 id="taskHeading">Your tasks</h2><p id="taskSub">Small steps make big days.</p></div><label class="sort-control"><span>Sort</span><select id="sortSelect" aria-label="Sort tasks"><option value="time">Time ↑</option><option value="time-desc">Time ↓</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="recent">Recently added</option><option value="custom">Custom order</option></select></label></div>
+      <div id="taskList" class="task-list"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">✦</div><h3>Nothing on your list yet</h3><p>Add a task and make today count.</p>
+        <button class="primary-btn" id="emptyAddBtn">＋ Add your first task</button>
+      </div>
+    </section>
+
+    <button class="add-fab" id="addBtn"><span>＋</span> Add task</button>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="today"><span>▣</span><small>Today</small></button>
+      <button class="nav-item" data-tab="routines"><span>↻</span><small>Routines</small></button>
+      <button class="nav-item" data-tab="history"><span>◷</span><small>History</small></button>
+    </nav>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><p class="eyebrow">MAKE IT HAPPEN</p><h2 id="modalTitle">Add a task</h2></div><button class="icon-btn close-btn" id="closeModal" aria-label="Close">×</button></div>
+      <form id="taskForm">
+        <label class="field-label" for="taskTitle">Task name</label>
+        <input id="taskTitle" class="field" maxlength="80" placeholder="e.g. Publish Instagram Reel" required>
+        <div class="field-grid">
+          <div><label class="field-label" for="taskDate">Date</label><input id="taskDate" class="field" type="date" required></div>
+          <div><label class="field-label" for="taskTime">Time</label><input id="taskTime" class="field" type="time" value="17:00" required></div>
+        </div>
+        <label class="field-label" for="repeatType">Repeat</label>
+        <select id="repeatType" class="field">
+          <option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="interval">Every few days</option>
+        </select>
+        <div id="intervalWrap" hidden><label class="field-label" for="repeatInterval">Repeat every (days)</label><input id="repeatInterval" class="field" type="number" min="2" max="365" value="2"></div>
+        <div id="weekdaysWrap" hidden><span class="field-label">Repeat on</span><div class="weekday-picker" id="weekdayPicker"></div></div>
+        <label class="reminder-line"><input type="checkbox" id="reminderEnabled" checked> <span>Remind me at this time</span></label>
+        <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelBtn">Cancel</button><button type="submit" class="primary-btn">Save task</button></div>
+        <p class="form-note">Your tasks are saved on this device. Reminder delivery depends on browser and device support.</p>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="accountBackdrop" hidden>
+    <section class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <div class="modal-head">
+        <div><p class="eyebrow">YOUR TASKS, EVERYWHERE</p><h2 id="accountTitle">Cloud backup</h2></div>
+        <button class="icon-btn close-btn" id="closeAccount" aria-label="Close">×</button>
+      </div>
+      <div class="cloud-status" id="cloudStatus">Not connected. Add your free Supabase project details to enable sync.</div>
+      <form id="accountForm">
+        <label class="field-label" for="accountEmail">Email</label>
+        <input id="accountEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label class="field-label" for="accountPassword">Password</label>
+        <input id="accountPassword" class="field" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+        <div class="modal-actions account-actions">
+          <button type="button" class="secondary-btn" id="signUpBtn">Create account</button>
+          <button type="submit" class="primary-btn" id="signInBtn">Sign in</button>
+        </div>
+      </form>
+      <div class="cloud-tools">
+        <button type="button" class="secondary-btn" id="syncNowBtn">↻ Sync now</button>
+        <button type="button" class="text-btn" id="signOutBtn" hidden>Sign out</button>
+      </div>
+      <div class="backup-tools">
+        <button type="button" class="text-btn" id="exportBackupBtn">↓ Export backup</button>
+        <button type="button" class="text-btn" id="importBackupBtn">↑ Import backup</button>
+        <input type="file" id="backupFileInput" accept="application/json,.json" hidden>
+      </div>
+      <p class="form-note">Your existing tasks stay saved on this device. On first sign-in, Easy Todo merges your local tasks with the cloud copy. Use the same account on your other devices.</p>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

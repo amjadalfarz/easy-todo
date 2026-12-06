@@ -1,0 +1,17 @@
+{
+  "name": "Easy Todo",
+  "short_name": "Easy Todo",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
+  "description": "Plan simply. Get things done.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
