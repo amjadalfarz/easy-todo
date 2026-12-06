@@ -1,0 +1,49 @@
+EASY TODO — CLOUD BACKUP & SYNC SETUP
+
+This build preserves the existing local storage key:
+  easyTodo.tasks.v1
+
+Your existing tasks stay in this browser. Cloud sync is activated only after you connect a Supabase project.
+
+PART A — Create a free Supabase project
+1. Go to https://supabase.com/ and create a free account.
+2. Create a new project. Save the database password somewhere safe.
+3. In the project dashboard, open SQL Editor.
+4. Open SUPABASE_SCHEMA.sql from this ZIP, copy all its contents, paste into SQL Editor, and run it.
+5. Open Project Settings > API (or API Keys).
+6. Copy the Project URL and the anon/public key (sometimes labelled publishable key).
+   NEVER use or share the service_role/secret key.
+
+PART B — Add your project details
+1. Open cloud-config.js in a text editor.
+2. Replace PASTE_SUPABASE_PROJECT_URL_HERE with your Project URL.
+3. Replace PASTE_SUPABASE_ANON_PUBLIC_KEY_HERE with your anon/public key.
+4. Save the file.
+
+PART C — Preserve tasks from your current local-file version
+IMPORTANT: file:// storage and your future HTTPS website have separate browser storage areas.
+1. Open your CURRENT Easy Todo (the one you have already been using) in Chrome.
+2. Press F12 > Console and run:
+   const backup = new Blob([localStorage.getItem("easyTodo.tasks.v1") || "[]"], {type:"application/json"});
+   const a = document.createElement("a"); a.href = URL.createObjectURL(backup); a.download = "easy-todo-backup.json"; a.click();
+3. Keep the downloaded easy-todo-backup.json file safe.
+
+PART D — Use the cloud-enabled app
+1. Deploy the complete folder to an HTTPS host (GitHub Pages is free). Supabase authentication requires HTTPS or localhost; do not use file:// for cloud login.
+2. Open the hosted Easy Todo and click the cloud icon in the top-right.
+3. Click Import backup and select easy-todo-backup.json BEFORE creating your account.
+4. Create an account with your email and a password.
+5. If Supabase asks for email confirmation, confirm the email, return to Easy Todo, and sign in.
+6. On first sign-in, Easy Todo combines imported local tasks with the cloud list and backs up the result.
+7. On another device, open the same hosted app and sign in with the same account.
+8. The app refreshes cloud data when reopened/focused and periodically while open. Changes made while online are uploaded automatically.
+9. Use Export backup periodically as an additional safety copy.
+
+IMPORTANT
+- Keep a separate backup of your local tasks before first cloud sync.
+- The first sign-in merges tasks by task ID; local entries take precedence if the same ID exists in both places.
+- This starter uses a single cloud snapshot per account. For best results, avoid editing the same task simultaneously on multiple devices.
+- Local storage remains enabled as a device-side copy.
+- The anon/public key is designed to be used in a browser when Row Level Security policies are enabled. Never expose service_role keys.
+- Supabase free-tier limits and terms can change; check the current dashboard for usage.
+- This build does not yet provide native mobile push notifications when the app is fully closed.
